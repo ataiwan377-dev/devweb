@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0f13">
+<title>Devara X match  — All-in-One Math Learning Calculator</title>
+
+<style>
+:root{
+    --bg:#090b0f;
+    --panel:#11141a;
+    --panel2:#171b22;
+    --panel3:#1d222b;
+    --border:#292f39;
+    --text:#f4f5f7;
+    --muted:#9299a6;
+    --red:#e53945;
+    --red2:#ff5360;
+    --green:#35c98a;
+    --yellow:#f5b942;
+    --blue:#4c9aff;
+    --shadow:0 18px 45px rgba(0,0,0,.28);
+    --radius:16px;
+    --sidebar:245px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.5;
+}
+body.light{
+    --bg:#f3f5f8;
+    --panel:#fff;
+    --panel2:#f8f9fb;
+    --panel3:#eef1f5;
+    --border:#dfe3e9;
+    --text:#171a20;
+    --muted:#68707d;
+    --shadow:0 15px 40px rgba(20,25,35,.09);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+
+.app{
+    min-height:100vh;
+    display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;
+    z-index:100;
+    left:0;
+    top:0;
+    bottom:0;
+    width:var(--sidebar);
+    padding:22px 15px;
+    background:#0e1116;
+    border-right:1px solid #222731;
+    overflow-y:auto;
+    transition:.25s ease;
+}
+.light .sidebar{background:#fff;border-color:var(--border)}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:5px 9px 24px;
+}
+.logo-mark{
+    width:38px;
+    height:38px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:var(--red);
+    color:#fff;
+    font-weight:900;
+    box-shadow:0 8px 22px rgba(229,57,69,.28);
+}
+.logo strong{display:block;font-size:17px;letter-spacing:.5px}
+.logo small{display:block;color:var(--muted);font-size:9px;letter-spacing:.7px;margin-top:1px}
+
+.nav-title{
+    color:#5e6672;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.4px;
+    padding:12px 10px 7px;
+}
+.nav{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+}
+.nav button{
+    width:100%;
+    border:0;
+    background:transparent;
+    color:#9da4b0;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-align:left;
+    padding:10px 11px;
+    border-radius:10px;
+    font-size:13px;
+    transition:.16s;
+}
+.nav button:hover{background:#171b22;color:#fff}
+.light .nav button:hover{background:#f0f2f5;color:var(--text)}
+.nav button.active{
+    background:rgba(229,57,69,.12);
+    color:#ff6671;
+    box-shadow:inset 3px 0 var(--red);
+}
+.nav-icon{
+    width:19px;
+    text-align:center;
+    font-size:15px;
+}
+
+.sidebar-bottom{
+    margin-top:22px;
+    padding:12px;
+    border:1px solid #252b34;
+    border-radius:12px;
+    background:#12161c;
+}
+.light .sidebar-bottom{background:var(--panel2);border-color:var(--border)}
+.sidebar-bottom small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}
+.sidebar-bottom b{font-size:12px}
+
+.main{
+    width:calc(100% - var(--sidebar));
+    margin-left:var(--sidebar);
+    min-width:0;
+}
+.topbar{
+    height:70px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    background:rgba(9,11,15,.9);
+    backdrop-filter:blur(16px);
+    border-bottom:1px solid #20252d;
+}
+.light .topbar{background:rgba(243,245,248,.9);border-color:var(--border)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.mobile-menu{
+    display:none;
+    width:38px;height:38px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--panel);
+    color:var(--text);
+}
+.page-title{font-size:14px;font-weight:750}
+.page-subtitle{font-size:10px;color:var(--muted);margin-top:1px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+    width:36px;height:36px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--text);
+    border-radius:9px;
+}
+.content{padding:30px;max-width:1450px;margin:auto}
+
+/* COMMON */
+.page{display:none;animation:fade .22s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.hero{
+    padding:34px;
+    border:1px solid #292e37;
+    border-radius:22px;
+    background:
+        radial-gradient(circle at 80% 20%,rgba(229,57,69,.15),transparent 28%),
+        linear-gradient(135deg,#151920,#101318);
+    box-shadow:var(--shadow);
+}
+.light .hero{background:linear-gradient(135deg,#fff,#f6f7fa);border-color:var(--border)}
+.eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    color:#ff6671;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.4px;
+    margin-bottom:9px;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--red)}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-1.5px}
+.hero h1 span{color:var(--red)}
+.hero p{max-width:680px;color:var(--muted);font-size:13px;margin-top:12px}
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin-top:20px;
+}
+.stat,.card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+}
+.stat{padding:18px}
+.stat small{display:block;color:var(--muted);font-size:10px}
+.stat b{display:block;font-size:23px;margin-top:4px}
+.stat.red b{color:var(--red2)}
+
+.section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:15px;
+    margin:30px 0 14px;
+}
+.section-head h2{font-size:20px}
+.section-head p{color:var(--muted);font-size:11px;margin-top:2px}
+
+.tool-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:14px;
+}
+.tool-card{
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:15px;
+    padding:19px;
+    text-align:left;
+    color:var(--text);
+    transition:.18s;
+    box-shadow:var(--shadow);
+}
+.tool-card:hover{
+    transform:translateY(-3px);
+    border-color:#4a515d;
+}
+.tool-icon{
+    width:40px;height:40px;
+    display:grid;place-items:center;
+    border-radius:11px;
+    background:rgba(229,57,69,.1);
+    margin-bottom:13px;
+    font-size:19px;
+}
+.tool-card h3{font-size:14px}
+.tool-card p{font-size:11px;color:var(--muted);margin-top:4px}
+.arrow{color:var(--red2);float:right}
+
+.workspace{
+    display:grid;
+    grid-template-columns:minmax(430px,1fr) minmax(300px,.72fr);
+    gap:16px;
+}
+.card-pad{padding:20px}
+.card-title{font-size:14px;font-weight:750;margin-bottom:15px}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+
+/* BUTTONS */
+.btn{
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--text);
+    border-radius:9px;
+    padding:9px 13px;
+    font-size:12px;
+    font-weight:700;
+}
+.btn:hover{border-color:#555d69}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red2)}
+.btn.danger{color:#ff6b75}
+.btn.green{color:#45d49a}
+.btn.blue{color:#70aaff}
+.btn.full{width:100%}
+
+input,select,textarea{
+    width:100%;
+    border:1px solid var(--border);
+    outline:none;
+    border-radius:9px;
+    padding:10px 11px;
+    background:var(--panel2);
+    color:var(--text);
+}
+input:focus,select:focus,textarea:focus{border-color:var(--red)}
+label{
+    display:block;
+    color:var(--muted);
+    font-size:10px;
+    font-weight:700;
+    margin-bottom:5px;
+}
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+.form-grid.three{grid-template-columns:repeat(3,1fr)}
+.form-row{display:flex;gap:8px;align-items:end}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* CALCULATOR */
+.calc{
+    max-width:600px;
+}
+.display{
+    padding:18px;
+    min-height:105px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    text-align:right;
+    background:#090b0f;
+    border:1px solid #272c35;
+    border-radius:14px;
+    margin-bottom:11px;
+}
+.light .display{background:#f1f3f6;border-color:var(--border)}
+.expression{
+    color:#9299a6;
+    font-size:14px;
+    min-height:22px;
+    overflow:hidden;
+    white-space:nowrap;
+}
+.result{
+    font-size:31px;
+    font-weight:750;
+    min-height:45px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.keypad{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+}
+.key{
+    min-height:47px;
+    border:1px solid #2a3039;
+    background:#181c23;
+    color:#f1f3f5;
+    border-radius:10px;
+    font-weight:700;
+    transition:.12s;
+}
+.light .key{background:#f4f5f7;color:var(--text);border-color:var(--border)}
+.key:hover{background:#242a33}
+.key:active{transform:scale(.96)}
+.key.operator{color:#ff6a73}
+.key.equal{background:var(--red);border-color:var(--red);color:#fff}
+.key.function{color:#9eacbd}
+.key.wide{grid-column:span 2}
+
+/* SCIENTIFIC */
+.scientific{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:7px;
+}
+.mode-switch{
+    display:flex;
+    gap:5px;
+    margin-bottom:10px;
+}
+.mode-switch button{
+    padding:6px 12px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--muted);
+    border-radius:7px;
+    font-size:10px;
+    font-weight:800;
+}
+.mode-switch button.active{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* OUTPUT */
+.output{
+    margin-top:14px;
+    padding:15px;
+    border-radius:11px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+}
+.output.error{border-color:rgba(229,57,69,.5);background:rgba(229,57,69,.06)}
+.output.success{border-color:rgba(53,201,138,.35)}
+.output h4{font-size:11px;margin-bottom:7px}
+.output .value{font-size:21px;font-weight:800;color:var(--red2)}
+.output .green{color:var(--green)}
+.steps{
+    margin-top:10px;
+    display:grid;
+    gap:5px;
+    font-size:12px;
+    color:var(--muted);
+}
+.steps div{
+    padding:7px 9px;
+    border-left:2px solid var(--red);
+    background:var(--panel);
+}
+
+/* ALGEBRA */
+.tabbar{
+    display:flex;
+    gap:6px;
+    margin-bottom:15px;
+}
+.tabbar button{
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--muted);
+    padding:8px 13px;
+    border-radius:8px;
+    font-size:11px;
+    font-weight:700;
+}
+.tabbar button.active{background:rgba(229,57,69,.12);color:#ff6973;border-color:rgba(229,57,69,.35)}
+.hidden{display:none!important}
+
+/* GEOMETRY */
+.shape-select{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-bottom:15px;
+}
+.shape-btn{
+    padding:11px 8px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--muted);
+    border-radius:9px;
+    font-size:10px;
+}
+.shape-btn.active{border-color:var(--red);color:#ff6671;background:rgba(229,57,69,.08)}
+.shape-fields{margin-top:4px}
+.result-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+.result-box{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+}
+.result-box small{color:var(--muted);font-size:9px}
+.result-box b{display:block;font-size:18px;margin-top:2px}
+
+/* FRACTION */
+.fraction-inputs{
+    display:grid;
+    grid-template-columns:1fr 40px 1fr;
+    align-items:center;
+    gap:8px;
+}
+.frac{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+.frac-line{height:1px;background:var(--border)}
+.operator-big{text-align:center;font-size:20px;font-weight:800;color:var(--red)}
+
+/* STATISTICS */
+textarea{resize:vertical;min-height:100px}
+.stat-results{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:15px;
+}
+.stat-result{
+    padding:13px;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:10px;
+}
+.stat-result small{display:block;color:var(--muted);font-size:9px}
+.stat-result b{font-size:16px}
+
+/* CONVERTER */
+.converter{
+    display:grid;
+    grid-template-columns:1fr 80px 1fr;
+    gap:10px;
+    align-items:end;
+}
+.swap{
+    width:100%;
+    height:40px;
+    border:1px solid var(--border);
+    background:var(--panel2);
+    color:var(--red2);
+    border-radius:9px;
+}
+.convert-result{
+    margin-top:16px;
+    padding:18px;
+    border-radius:12px;
+    background:rgba(229,57,69,.06);
+    border:1px solid rgba(229,57,69,.25);
+}
+.convert-result small{color:var(--muted)}
+.convert-result strong{display:block;font-size:27px;margin-top:3px;color:var(--red2)}
+
+/* FORMULAS */
+.formula-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+.formula-card{
+    padding:17px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:13px;
+}
+.formula-cat{color:var(--red2);font-size:9px;font-weight:800;text-transform:uppercase}
+.formula-card h3{font-size:13px;margin:5px 0}
+.formula{
+    padding:10px;
+    background:var(--panel2);
+    border-radius:8px;
+    font-size:16px;
+    font-weight:800;
+    margin:8px 0;
+}
+.formula-card p{font-size:10px;color:var(--muted)}
+.formula-card b{font-size:10px}
+
+/* HISTORY */
+.history-list{display:grid;gap:8px}
+.history-item{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:12px;
+    padding:13px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:11px;
+}
+.history-expression{font-size:11px;color:var(--muted)}
+.history-result{font-size:15px;font-weight:800;margin-top:2px}
+.history-time{font-size:9px;color:#66707e;margin-top:3px}
+.history-actions{display:flex;gap:5px;align-items:center}
+.empty{
+    padding:40px;
+    text-align:center;
+    color:var(--muted);
+    border:1px dashed var(--border);
+    border-radius:12px;
+}
+
+/* SETTINGS */
+.setting-list{display:grid;gap:10px}
+.setting{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding:16px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:12px;
+}
+.setting h3{font-size:12px}
+.setting p{font-size:10px;color:var(--muted);margin-top:2px}
+.switch{
+    position:relative;
+    width:45px;height:24px;
+    flex:none;
+}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+    position:absolute;inset:0;
+    background:#343a44;
+    border-radius:30px;
+    transition:.2s;
+}
+.slider:before{
+    content:"";
+    position:absolute;
+    width:18px;height:18px;
+    left:3px;top:3px;
+    background:#fff;
+    border-radius:50%;
+    transition:.2s;
+}
+.switch input:checked+.slider{background:var(--red)}
+.switch input:checked+.slider:before{transform:translateX(21px)}
+
+/* TOAST */
+.toast{
+    position:fixed;
+    z-index:1000;
+    right:22px;
+    bottom:22px;
+    max-width:360px;
+    padding:12px 15px;
+    background:#191e26;
+    border:1px solid #303741;
+    color:#fff;
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    opacity:0;
+    transform:translateY(12px);
+    pointer-events:none;
+    transition:.22s;
+    font-size:12px;
+}
+.toast.show{opacity:1;transform:none}
+.toast.error{border-color:rgba(229,57,69,.6)}
+.toast.success{border-color:rgba(53,201,138,.5)}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+    :root{--sidebar:215px}
+    .tool-grid{grid-template-columns:repeat(2,1fr)}
+    .workspace{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+    .sidebar{
+        transform:translateX(-100%);
+        box-shadow:20px 0 50px rgba(0,0,0,.3);
+    }
+    .sidebar.open{transform:none}
+    .main{width:100%;margin-left:0}
+    .mobile-menu{display:block}
+    .topbar{padding:0 15px}
+    .content{padding:18px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .formula-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+    .hero{padding:22px}
+    .tool-grid,.form-grid,.form-grid.three{grid-template-columns:1fr}
+    .stat-results{grid-template-columns:repeat(2,1fr)}
+    .converter{grid-template-columns:1fr}
+    .swap{height:35px}
+    .shape-select{grid-template-columns:repeat(2,1fr)}
+    .keypad{gap:5px}
+    .key{min-height:43px}
+    .scientific{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+    <div class="logo">
+        <div class="logo-mark">N</div>
+        <div>
+            <strong>Devara X match </strong>
+            <small>ALL-IN-ONE MATH TOOL</small>
+        </div>
+    </div>
+
+```
+<div class="nav-title">MAIN</div>
+<nav class="nav" id="nav">
+    <button data-page="dashboard" class="active"><span class="nav-icon">⌂</span>Dashboard</button>
+    <button data-page="basic"><span class="nav-icon">＋</span>Basic Calculator</button>
+    <button data-page="scientific"><span class="nav-icon">∑</span>Scientific</button>
+    <button data-page="algebra"><span class="nav-icon">𝑥</span>Algebra</button>
+    <button data-page="geometry"><span class="nav-icon">△</span>Geometry</button>
+    <button data-page="fractions"><span class="nav-icon">½</span>Fractions</button>
+    <button data-page="statistics"><span class="nav-icon">▥</span>Statistics</button>
+    <button data-page="converter"><span class="nav-icon">⇄</span>Converter</button>
+    <button data-page="formula"><span class="nav-icon">π</span>Formula</button>
+    <button data-page="history"><span class="nav-icon">↶</span>History</button>
+    <button data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+</nav>
+
+<div class="sidebar-bottom">
+    <small>VERSION</small>
+    <b>Devara X match  1.0</b>
+</div>
+```
+
+</aside>
+
+<!-- MAIN -->
+
+<div class="main">
+
+<header class="topbar">
+    <div class="topbar-left">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div>
+            <div class="page-title" id="pageTitle">Dashboard</div>
+            <div class="page-subtitle">All-in-One Math Learning Calculator</div>
+        </div>
+    </div>
+    <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Toggle theme">☾</button>
+    </div>
+</header>
+
+<main class="content">
+
+<!-- DASHBOARD -->
+
+<section class="page active" id="page-dashboard">
+
+```
+<div class="hero">
+    <div class="eyebrow"><span class="dot"></span> MATH LEARNING WORKSPACE</div>
+    <h1>Devara X   <span>Match</span></h1>
+    <p>
+        Kalkulator serbaguna untuk belajar matematika.
+        Hitung ekspresi, pecahan, aljabar, geometri, statistik,
+        konversi satuan, dan pelajari berbagai rumus secara lokal
+        langsung dari browser.
+    </p>
+</div>
+
+<div class="stats">
+    <div class="stat red"><small>TOOLS</small><b>10+</b></div>
+    <div class="stat"><small>CALCULATIONS</small><b id="dashCount">0</b></div>
+    <div class="stat"><small>LAST TOOL</small><b id="dashLast" style="font-size:15px">—</b></div>
+    <div class="stat"><small>MODE</small><b style="font-size:15px">LOCAL</b></div>
+</div>
+
+<div class="section-head">
+    <div>
+        <h2>Quick Tools</h2>
+        <p>Pilih alat yang ingin digunakan.</p>
+    </div>
+</div>
+
+<div class="tool-grid">
+    <button class="tool-card" data-open="basic">
+        <div class="tool-icon">＋</div><h3>Basic Calculator <span class="arrow">→</span></h3>
+        <p>Operasi aritmetika standar dan keyboard support.</p>
+    </button>
+    <button class="tool-card" data-open="scientific">
+        <div class="tool-icon">∑</div><h3>Scientific Calculator <span class="arrow">→</span></h3>
+        <p>Trigonometri, logaritma, factorial, power dan lainnya.</p>
+    </button>
+    <button class="tool-card" data-open="algebra">
+        <div class="tool-icon">𝑥</div><h3>Algebra Solver <span class="arrow">→</span></h3>
+        <p>Selesaikan persamaan linear dan kuadrat dengan langkah.</p>
+    </button>
+    <button class="tool-card" data-open="geometry">
+        <div class="tool-icon">△</div><h3>Geometry Calculator <span class="arrow">→</span></h3>
+        <p>Luas, keliling, volume dan luas permukaan.</p>
+    </button>
+    <button class="tool-card" data-open="statistics">
+        <div class="tool-icon">▥</div><h3>Statistics <span class="arrow">→</span></h3>
+        <p>Mean, median, mode, variance dan standard deviation.</p>
+    </button>
+    <button class="tool-card" data-open="converter">
+        <div class="tool-icon">⇄</div><h3>Unit Converter <span class="arrow">→</span></h3>
+        <p>Konversi panjang, berat, suhu, area, volume dan waktu.</p>
+    </button>
+</div>
+
+<div class="section-head">
+    <div>
+        <h2>Recent Calculation</h2>
+        <p>Perhitungan terakhir yang tersimpan.</p>
+    </div>
+    <button class="btn" data-open="history">View History</button>
+</div>
+
+<div id="dashboardHistory"></div>
+```
+
+</section>
+
+<!-- BASIC -->
+
+<section class="page" id="page-basic">
+    <div class="section-head">
+        <div>
+            <h2>Basic Calculator</h2>
+            <p>Kalkulator aritmetika dengan parser aman.</p>
+        </div>
+    </div>
+
+```
+<div class="workspace">
+    <div class="card card-pad calc">
+        <div class="display">
+            <div class="expression" id="basicExpression">0</div>
+            <div class="result" id="basicResult">0</div>
+        </div>
+
+        <div class="keypad" id="basicKeys">
+            <button class="key function" data-key="AC">AC</button>
+            <button class="key function" data-key="DEL">DEL</button>
+            <button class="key operator" data-key="(">(</button>
+            <button class="key operator" data-key=")">)</button>
+            <button class="key operator" data-key="%">%</button>
+
+            <button class="key" data-key="7">7</button>
+            <button class="key" data-key="8">8</button>
+            <button class="key" data-key="9">9</button>
+            <button class="key operator" data-key="÷">÷</button>
+            <button class="key operator" data-key="±">±</button>
+
+            <button class="key" data-key="4">4</button>
+            <button class="key" data-key="5">5</button>
+            <button class="key" data-key="6">6</button>
+            <button class="key operator" data-key="×">×</button>
+            <button class="key operator" data-key="-">−</button>
+
+            <button class="key" data-key="1">1</button>
+            <button class="key" data-key="2">2</button>
+            <button class="key" data-key="3">3</button>
+            <button class="key operator" data-key="+">+</button>
+            <button class="key equal" data-key="=">=</button>
+
+            <button class="key wide" data-key="0">0</button>
+            <button class="key" data-key=".">.</button>
+            <button class="key operator" data-key="ANS">ANS</button>
+            <button class="key function" data-key="ENTER">↵</button>
+        </div>
+
+        <div class="output" id="basicError" style="display:none"></div>
+    </div>
+
+    <div class="card card-pad">
+        <div class="card-title">Keyboard Support</div>
+        <p class="small muted">
+            Gunakan keyboard laptop untuk memasukkan angka dan operator.
+        </p>
+        <div class="steps">
+            <div><b>0–9</b> → angka</div>
+            <div><b>+ − * /</b> → operator</div>
+            <div><b>Enter / =</b> → hitung</div>
+            <div><b>Backspace</b> → hapus karakter</div>
+            <div><b>Escape</b> → clear</div>
+            <div><b>( )</b> → kurung</div>
+        </div>
+    </div>
+</div>
+```
+
+</section>
+
+<!-- SCIENTIFIC -->
+
+<section class="page" id="page-scientific">
+    <div class="section-head">
+        <div>
+            <h2>Scientific Calculator</h2>
+            <p>Fungsi ilmiah untuk perhitungan matematika.</p>
+        </div>
+    </div>
+
+```
+<div class="workspace">
+    <div class="card card-pad">
+        <div class="mode-switch">
+            <button class="active" data-angle="DEG">DEG</button>
+            <button data-angle="RAD">RAD</button>
+        </div>
+
+        <div class="display">
+            <div class="expression" id="sciExpression">0</div>
+            <div class="result" id="sciResult">0</div>
+        </div>
+
+        <div class="scientific" id="sciKeys">
+            <button class="key function" data-sci="sin">sin</button>
+            <button class="key function" data-sci="cos">cos</button>
+            <button class="key function" data-sci="tan">tan</button>
+            <button class="key function" data-sci="asin">asin</button>
+            <button class="key function" data-sci="acos">acos</button>
+
+            <button class="key function" data-sci="atan">atan</button>
+            <button class="key function" data-sci="log">log</button>
+            <button class="key function" data-sci="ln">ln</button>
+            <button class="key function" data-sci="sqrt">√</button>
+            <button class="key function" data-sci="abs">abs</button>
+
+            <button class="key function" data-sci="square">x²</button>
+            <button class="key function" data-sci="power">xʸ</button>
+            <button class="key function" data-sci="fact">n!</button>
+            <button class="key function" data-sci="pi">π</button>
+            <button class="key function" data-sci="e">e</button>
+
+            <button class="key function" data-sci="percent">%</button>
+            <button class="key" data-sci="(">(</button>
+            <button class="key" data-sci=")">)</button>
+            <button class="key function" data-sci="AC">AC</button>
+            <button class="key function" data-sci="DEL">DEL</button>
+
+            <button class="key" data-sci="7">7</button>
+            <button class="key" data-sci="8">8</button>
+            <button class="key" data-sci="9">9</button>
+            <button class="key operator" data-sci="/">÷</button>
+            <button class="key operator" data-sci="=">=</button>
+
+            <button class="key" data-sci="4">4</button>
+            <button class="key" data-sci="5">5</button>
+            <button class="key" data-sci="6">6</button>
+            <button class="key operator" data-sci="*">×</button>
+            <button class="key operator" data-sci="-">−</button>
+
+            <button class="key" data-sci="1">1</button>
+            <button class="key" data-sci="2">2</button>
+            <button class="key" data-sci="3">3</button>
+            <button class="key operator" data-sci="+">+</button>
+            <button class="key" data-sci=".">.</button>
+
+            <button class="key wide" data-sci="0">0</button>
+        </div>
+        <div class="output" id="sciError" style="display:none"></div>
+    </div>
+
+    <div class="card card-pad">
+        <div class="card-title">Scientific Notes</div>
+        <p class="small muted">
+            Fungsi sin, cos, tan dan invers mengikuti mode sudut yang dipilih.
+        </p>
+        <div class="steps">
+            <div><b>DEG</b> — derajat</div>
+            <div><b>RAD</b> — radian</div>
+            <div><b>√81</b> → 9</div>
+            <div><b>5²</b> → 25</div>
+            <div><b>5!</b> → 120</div>
+        </div>
+    </div>
+</div>
+```
+
+</section>
+
+<!-- ALGEBRA -->
+
+<section class="page" id="page-algebra">
+    <div class="section-head">
+        <div><h2>Algebra Solver</h2><p>Persamaan diselesaikan beserta prosesnya.</p></div>
+    </div>
+
+```
+<div class="card card-pad">
+    <div class="tabbar">
+        <button class="active" data-algebra-tab="linear">Linear</button>
+        <button data-algebra-tab="quadratic">Quadratic</button>
+    </div>
+
+    <div id="linearBox">
+        <label for="linearInput">Persamaan linear</label>
+        <input id="linearInput" value="2x + 6 = 14" placeholder="Contoh: 2x + 6 = 14">
+        <div class="actions">
+            <button class="btn primary" id="solveLinear">Solve Linear</button>
+        </div>
+    </div>
+
+    <div id="quadraticBox" class="hidden">
+        <p class="small muted" style="margin-bottom:12px">
+            Masukkan bentuk ax² + bx + c = 0.
+        </p>
+        <div class="form-grid three">
+            <div><label>a</label><input id="qa" type="number" step="any" value="1"></div>
+            <div><label>b</label><input id="qb" type="number" step="any" value="-5"></div>
+            <div><label>c</label><input id="qc" type="number" step="any" value="6"></div>
+        </div>
+        <div class="actions">
+            <button class="btn primary" id="solveQuadratic">Solve Quadratic</button>
+        </div>
+    </div>
+
+    <div class="output" id="algebraOutput">
+        <h4>RESULT</h4>
+        <div class="muted small">Masukkan persamaan lalu tekan Solve.</div>
+    </div>
+</div>
+```
+
+</section>
+
+<!-- GEOMETRY -->
+
+<section class="page" id="page-geometry">
+    <div class="section-head">
+        <div><h2>Geometry Calculator</h2><p>Hitung ukuran 2D dan 3D dengan validasi input.</p></div>
+    </div>
+
+```
+<div class="card card-pad">
+    <div class="tabbar">
+        <button class="active" data-geo-tab="2d">2D Shapes</button>
+        <button data-geo-tab="3d">3D Shapes</button>
+    </div>
+
+    <div id="geo2d">
+        <div class="shape-select">
+            <button class="shape-btn active" data-shape="square">Persegi</button>
+            <button class="shape-btn" data-shape="rectangle">Persegi Panjang</button>
+            <button class="shape-btn" data-shape="triangle">Segitiga</button>
+            <button class="shape-btn" data-shape="circle">Lingkaran</button>
+            <button class="shape-btn" data-shape="trapezoid">Trapesium</button>
+            <button class="shape-btn" data-shape="parallelogram">Jajargenjang</button>
+        </div>
+        <div id="shapeFields2d"></div>
+    </div>
+
+    <div id="geo3d" class="hidden">
+        <div class="shape-select">
+            <button class="shape-btn active" data-shape3d="cube">Kubus</button>
+            <button class="shape-btn" data-shape3d="cuboid">Balok</button>
+            <button class="shape-btn" data-shape3d="cylinder">Tabung</button>
+            <button class="shape-btn" data-shape3d="sphere">Bola</button>
+            <button class="shape-btn" data-shape3d="cone">Kerucut</button>
+        </div>
+        <div id="shapeFields3d"></div>
+    </div>
+
+    <div id="geoOutput"></div>
+</div>
+```
+
+</section>
+
+<!-- FRACTIONS -->
+
+<section class="page" id="page-fractions">
+    <div class="section-head">
+        <div><h2>Fraction Calculator</h2><p>Operasi pecahan dan penyederhanaan.</p></div>
+    </div>
+
+```
+<div class="card card-pad">
+    <div class="fraction-inputs">
+        <div class="frac">
+            <input id="f1n" type="number" value="2" placeholder="Numerator">
+            <div class="frac-line"></div>
+            <input id="f1d" type="number" value="3" placeholder="Denominator">
+        </div>
+        <div class="operator-big" id="fracOperator">+</div>
+        <div class="frac">
+            <input id="f2n" type="number" value="1" placeholder="Numerator">
+            <div class="frac-line"></div>
+            <input id="f2d" type="number" value="6" placeholder="Denominator">
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn primary frac-op active" data-op="+">+</button>
+        <button class="btn frac-op" data-op="-">−</button>
+        <button class="btn frac-op" data-op="*">×</button>
+        <button class="btn frac-op" data-op="/">÷</button>
+        <button class="btn" id="simplifyFrac">Simplify First Fraction</button>
+        <button class="btn primary" id="calculateFraction">Calculate</button>
+    </div>
+
+    <div class="output" id="fractionOutput">
+        <h4>RESULT</h4>
+        <div class="value">5/6</div>
+    </div>
+</div>
+```
+
+</section>
+
+<!-- STATISTICS -->
+
+<section class="page" id="page-statistics">
+    <div class="section-head">
+        <div><h2>Statistics</h2><p>Masukkan angka dipisahkan koma atau spasi.</p></div>
+    </div>
+
+```
+<div class="card card-pad">
+    <label for="statsInput">Dataset</label>
+    <textarea id="statsInput">10, 20, 20, 30, 40</textarea>
+    <div class="actions">
+        <button class="btn primary" id="calculateStats">Calculate Statistics</button>
+        <button class="btn" id="clearStats">Clear</button>
+    </div>
+    <div class="stat-results" id="statsResults"></div>
+</div>
+```
+
+</section>
+
+<!-- CONVERTER -->
+
+<section class="page" id="page-converter">
+    <div class="section-head">
+        <div><h2>Unit Converter</h2><p>Konversi satuan secara lokal dan instan.</p></div>
+    </div>
+
+```
+<div class="card card-pad">
+    <div class="tabbar" id="converterTabs">
+        <button class="active" data-convert-cat="length">Length</button>
+        <button data-convert-cat="weight">Weight</button>
+        <button data-convert-cat="temperature">Temperature</button>
+        <button data-convert-cat="area">Area</button>
+        <button data-convert-cat="volume">Volume</button>
+        <button data-convert-cat="time">Time</button>
+    </div>
+
+    <div class="converter">
+        <div>
+            <label>From</label>
+            <select id="fromUnit"></select>
+        </div>
+        <button class="swap" id="swapUnits">⇄</button>
+        <div>
+            <label>To</label>
+            <select id="toUnit"></select>
+        </div>
+    </div>
+
+    <div style="margin-top:12px">
+        <label for="convertValue">Value</label>
+        <input id="convertValue" type="number" step="any" value="1">
+    </div>
+
+    <div class="convert-result">
+        <small>CONVERSION RESULT</small>
+        <strong id="convertResult">—</strong>
+    </div>
+</div>
+```
+
+</section>
+
+<!-- FORMULA -->
+
+<section class="page" id="page-formula">
+    <div class="section-head">
+        <div><h2>Formula Library</h2><p>Rumus matematika untuk membantu pembelajaran.</p></div>
+    </div>
+
+```
+<div class="formula-grid" id="formulaGrid"></div>
+```
+
+</section>
+
+<!-- HISTORY -->
+
+<section class="page" id="page-history">
+    <div class="section-head">
+        <div><h2>Calculation History</h2><p>Data tersimpan di browser menggunakan localStorage.</p></div>
+        <button class="btn danger" id="clearHistory">Clear All History</button>
+    </div>
+    <div id="historyList"></div>
+</section>
+
+<!-- SETTINGS -->
+
+<section class="page" id="page-settings">
+    <div class="section-head">
+        <div><h2>Settings</h2><p>Atur tampilan dan perilaku Devara X match .</p></div>
+    </div>
+
+```
+<div class="card card-pad">
+    <div class="setting-list">
+
+        <div class="setting">
+            <div>
+                <h3>Dark Mode</h3>
+                <p>Gunakan tampilan gelap sebagai tema utama.</p>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="darkSwitch" checked>
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="setting">
+            <div>
+                <h3>Decimal Places</h3>
+                <p>Jumlah angka desimal untuk hasil perhitungan.</p>
+            </div>
+            <select id="decimalSelect" style="width:110px">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+            </select>
+        </div>
+
+        <div class="setting">
+            <div>
+                <h3>Clear History</h3>
+                <p>Hapus seluruh riwayat perhitungan.</p>
+            </div>
+            <button class="btn danger" id="settingsClearHistory">Clear</button>
+        </div>
+
+        <div class="setting">
+            <div>
+                <h3>Reset Settings</h3>
+                <p>Kembalikan tema dan jumlah desimal ke pengaturan awal.</p>
+            </div>
+            <button class="btn" id="resetSettings">Reset</button>
+        </div>
+
+    </div>
+</div>
+```
+
+</section>
+
+</main>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   Devara X match 
+   Single-file vanilla JavaScript application
+========================================================= */
+
+const $ = id => document.getElementById(id);
+const $$ = selector => Array.from(document.querySelectorAll(selector));
+
+const APP = {
+    angleMode: "DEG",
+    basicExpression: "",
+    basicLast: null,
+    sciExpression: "",
+    sciLast: null,
+    decimalPlaces: 2,
+    converterCategory: "length",
+    geo2dShape: "square",
+    geo3dShape: "cube"
+};
+
+/* =========================================================
+   STORAGE
+========================================================= */
+
+const Storage = {
+    getHistory(){
+        try{
+            const data = JSON.parse(localStorage.getItem("Devara-history") || "[]");
+            return Array.isArray(data) ? data : [];
+        }catch(e){
+            return [];
+        }
+    },
+
+    saveHistory(item){
+        try{
+            const history = this.getHistory();
+            history.unshift(item);
+            localStorage.setItem("Devara-history", JSON.stringify(history.slice(0,100)));
+        }catch(e){}
+        renderHistory();
+        updateDashboard();
+    },
+
+    clearHistory(){
+        try{ localStorage.removeItem("Devara-history"); }catch(e){}
+        renderHistory();
+        updateDashboard();
+    },
+
+    getSettings(){
+        try{
+            return JSON.parse(localStorage.getItem("Devara-settings") || "{}");
+        }catch(e){
+            return {};
+        }
+    },
+
+    saveSettings(settings){
+        try{
+            localStorage.setItem("Devara-settings", JSON.stringify(settings));
+        }catch(e){}
+    }
+};
+
+/* =========================================================
+   UTILITIES
+========================================================= */
+
+function showToast(message, type=""){
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.className = "toast show " + type;
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => {
+        toast.className = "toast";
+    }, 3000);
+}
+
+function escapeHTML(value){
+    return String(value)
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+function roundNumber(value){
+    if(!Number.isFinite(value)) return value;
+
+    const places = APP.decimalPlaces;
+    const factor = Math.pow(10, places);
+    const rounded = Math.round((value + Number.EPSILON) * factor) / factor;
+
+    return Object.is(rounded,-0) ? 0 : rounded;
+}
+
+function formatNumber(value){
+    if(typeof value !== "number") return String(value);
+    if(!Number.isFinite(value)) return "Tidak terdefinisi";
+
+    const rounded = roundNumber(value);
+
+    if(Math.abs(rounded) >= 1e12 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-8)){
+        return rounded.toExponential(Math.min(APP.decimalPlaces,8));
+    }
+
+    return String(rounded);
+}
+
+function safeNumber(value){
+    const n = Number(value);
+    if(!Number.isFinite(n)) throw new Error("Angka tidak valid.");
+    if(Math.abs(n) > 1e100) throw new Error("Angka terlalu besar.");
+    return n;
+}
+
+function addHistory(expression,result,tool){
+    Storage.saveHistory({
+        expression:String(expression),
+        result:String(result),
+        tool:String(tool),
+        time:new Date().toISOString()
+    });
+}
+
+function formatTime(iso){
+    const d = new Date(iso);
+    if(Number.isNaN(d.getTime())) return "";
+    return d.toLocaleString("id-ID",{
+        dateStyle:"short",
+        timeStyle:"short"
+    });
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+const pageNames = {
+    dashboard:"Dashboard",
+    basic:"Basic Calculator",
+    scientific:"Scientific Calculator",
+    algebra:"Algebra Solver",
+    geometry:"Geometry Calculator",
+    fractions:"Fraction Calculator",
+    statistics:"Statistics",
+    converter:"Unit Converter",
+    formula:"Formula Library",
+    history:"History",
+    settings:"Settings"
+};
+
+function openPage(name){
+    $$(".page").forEach(page => page.classList.remove("active"));
+    const target = $("page-" + name);
+    if(target) target.classList.add("active");
+
+    $$("#nav button").forEach(btn => {
+        btn.classList.toggle("active",btn.dataset.page === name);
+    });
+
+    $("pageTitle").textContent = pageNames[name] || "Devara X match ";
+
+    if(window.innerWidth <= 800) $("sidebar").classList.remove("open");
+
+    if(name === "history") renderHistory();
+    if(name === "dashboard") updateDashboard();
+}
+
+$$("#nav button").forEach(btn => {
+    btn.addEventListener("click",()=>openPage(btn.dataset.page));
+});
+
+$$("[data-open]").forEach(btn=>{
+    btn.addEventListener("click",()=>openPage(btn.dataset.open));
+});
+
+$("mobileMenu").addEventListener("click",()=>{
+    $("sidebar").classList.toggle("open");
+});
+
+/* =========================================================
+   THEME / SETTINGS
+========================================================= */
+
+function applyTheme(dark){
+    document.body.classList.toggle("light",!dark);
+    $("darkSwitch").checked = dark;
+    $("themeBtn").textContent = dark ? "☾" : "☀";
+}
+
+function loadSettings(){
+    const settings = Storage.getSettings();
+
+    APP.decimalPlaces = Number(settings.decimals) || 2;
+
+    const dark = settings.dark !== false;
+
+    applyTheme(dark);
+    $("decimalSelect").value = String(APP.decimalPlaces);
+}
+
+function saveCurrentSettings(){
+    Storage.saveSettings({
+        dark:!document.body.classList.contains("light"),
+        decimals:APP.decimalPlaces
+    });
+}
+
+$("themeBtn").addEventListener("click",()=>{
+    const dark = document.body.classList.contains("light");
+    applyTheme(dark);
+    saveCurrentSettings();
+});
+
+$("darkSwitch").addEventListener("change",e=>{
+    applyTheme(e.target.checked);
+    saveCurrentSettings();
+});
+
+$("decimalSelect").addEventListener("change",e=>{
+    APP.decimalPlaces = Number(e.target.value) || 2;
+    saveCurrentSettings();
+    showToast("Jumlah angka desimal diperbarui.","success");
+});
+
+$("settingsClearHistory").addEventListener("click",()=>{
+    Storage.clearHistory();
+    showToast("History berhasil dihapus.","success");
+});
+
+$("resetSettings").addEventListener("click",()=>{
+    APP.decimalPlaces = 2;
+    applyTheme(true);
+    $("decimalSelect").value = "2";
+    saveCurrentSettings();
+    showToast("Settings dikembalikan ke default.","success");
+});
+
+/* =========================================================
+   SAFE EXPRESSION PARSER
+   No eval(), Function(), or dynamic code.
+========================================================= */
+
+class ExpressionParser{
+    constructor(input,options={}){
+        this.input = String(input)
+            .replace(/×/g,"*")
+            .replace(/÷/g,"/")
+            .replace(/−/g,"-")
+            .replace(/\s+/g,"")
+            .replace(/,/g,".");
+        this.allowScientific = options.scientific || false;
+        this.angleMode = options.angleMode || "DEG";
+        this.tokens = [];
+        this.pos = 0;
+    }
+
+    tokenize(){
+        const s = this.input;
+        const tokens = [];
+        let i=0;
+
+        while(i<s.length){
+            const c=s[i];
+
+            if(/[0-9.]/.test(c)){
+                let start=i;
+                let dots=0;
+
+                while(i<s.length && /[0-9.]/.test(s[i])){
+                    if(s[i]===".") dots++;
+                    i++;
+                }
+
+                if(dots>1) throw new Error("Angka desimal tidak valid.");
+
+                if(this.allowScientific && i<s.length && /[eE]/.test(s[i])){
+                    i++;
+                    if(/[+-]/.test(s[i])) i++;
+                    const expStart=i;
+                    while(i<s.length && /[0-9]/.test(s[i])) i++;
+                    if(i===expStart) throw new Error("Eksponen tidak valid.");
+                }
+
+                const raw=s.slice(start,i);
+                const n=Number(raw);
+
+                if(!Number.isFinite(n)) throw new Error("Angka tidak valid.");
+
+                tokens.push({type:"number",value:n});
+                continue;
+            }
+
+            if(/[a-zA-Zπ]/.test(c)){
+                let start=i;
+                while(i<s.length && /[a-zA-Zπ]/.test(s[i])) i++;
+                const name=s.slice(start,i).toLowerCase();
+                tokens.push({type:"name",value:name});
+                continue;
+            }
+
+            if("+-*/%^()!".includes(c)){
+                tokens.push({type:c,value:c});
+                i++;
+                continue;
+            }
+
+            throw new Error("Karakter tidak didukung: " + c);
+        }
+
+        return tokens;
+    }
+
+    parse(){
+        this.tokens=this.tokenize();
+        this.pos=0;
+
+        if(!this.tokens.length) throw new Error("Expression kosong.");
+
+        const result=this.expression();
+
+        if(this.pos<this.tokens.length){
+            throw new Error("Expression tidak valid.");
+        }
+
+        if(!Number.isFinite(result)){
+            throw new Error("Hasil tidak terdefinisi.");
+        }
+
+        if(Math.abs(result)>1e100) throw new Error("Hasil terlalu besar.");
+
+        return result;
+    }
+
+    peek(type){
+        return this.tokens[this.pos] && this.tokens[this.pos].type===type;
+    }
+
+    current(){
+        return this.tokens[this.pos];
+    }
+
+    consume(type){
+        if(!this.peek(type)) return false;
+        this.pos++;
+        return true;
+    }
+
+    expression(){
+        let value=this.term();
+
+        while(this.peek("+") || this.peek("-")){
+            const op=this.current().type;
+            this.pos++;
+            const right=this.term();
+            value=op==="+" ? value+right : value-right;
+        }
+
+        return value;
+    }
+
+    term(){
+        let value=this.power();
+
+        while(this.peek("*") || this.peek("/") || this.peek("%")){
+            const op=this.current().type;
+            this.pos++;
+            const right=this.power();
+
+            if(op==="*") value*=right;
+            else if(op==="/"){
+                if(right===0) throw new Error("Tidak dapat membagi dengan 0.");
+                value/=right;
+            }else{
+                if(right===0) throw new Error("Modulo dengan 0 tidak valid.");
+                value%=right;
+            }
+        }
+
+        return value;
+    }
+
+    power(){
+        let value=this.unary();
+
+        if(this.consume("^")){
+            const exponent=this.power();
+            value=Math.pow(value,exponent);
+
+            if(!Number.isFinite(value)) throw new Error("Hasil pangkat tidak valid.");
+        }
+
+        return value;
+    }
+
+    unary(){
+        if(this.consume("+")) return this.unary();
+        if(this.consume("-")) return -this.unary();
+
+        return this.postfix();
+    }
+
+    postfix(){
+        let value=this.primary();
+
+        while(this.consume("!")){
+            value=factorial(value);
+        }
+
+        return value;
+    }
+
+    primary(){
+        const token=this.current();
+
+        if(!token) throw new Error("Expression tidak lengkap.");
+
+        if(token.type==="number"){
+            this.pos++;
+            return token.value;
+        }
+
+        if(token.type==="name"){
+            this.pos++;
+            return this.namedValue(token.value);
+        }
+
+        if(this.consume("(")){
+            const value=this.expression();
+
+            if(!this.consume(")")){
+                throw new Error("Kurung tutup tidak ditemukan.");
+            }
+
+            return value;
+        }
+
+        throw new Error("Expression tidak valid.");
+    }
+
+    namedValue(name){
+        if(name==="pi" || name==="π") return Math.PI;
+        if(name==="e") return Math.E;
+
+        if(!this.allowScientific){
+            throw new Error("Fungsi ilmiah hanya tersedia di Scientific Calculator.");
+        }
+
+        if(!this.consume("(")){
+            throw new Error("Fungsi " + name + " membutuhkan tanda kurung.");
+        }
+
+        const value=this.expression();
+
+        if(!this.consume(")")){
+            throw new Error("Kurung fungsi tidak lengkap.");
+        }
+
+        return scientificFunction(name,value,this.angleMode);
+    }
+}
+
+function factorial(n){
+    if(!Number.isFinite(n) || n<0 || !Number.isInteger(n)){
+        throw new Error("Factorial membutuhkan bilangan bulat ≥ 0.");
+    }
+
+    if(n>170){
+        throw new Error("Factorial terlalu besar. Maksimal 170.");
+    }
+
+    let result=1;
+    for(let i=2;i<=n;i++) result*=i;
+    return result;
+}
+
+function scientificFunction(name,x,mode){
+    const angle = mode==="DEG" ? x*Math.PI/180 : x;
+
+    switch(name){
+        case "sin": return Math.sin(angle);
+        case "cos": return Math.cos(angle);
+        case "tan":
+            if(Math.abs(Math.cos(angle))<1e-12) throw new Error("tan tidak terdefinisi pada sudut ini.");
+            return Math.tan(angle);
+        case "asin":
+            if(x<-1 || x>1) throw new Error("asin membutuhkan nilai antara -1 dan 1.");
+            return mode==="DEG" ? Math.asin(x)*180/Math.PI : Math.asin(x);
+        case "acos":
+            if(x<-1 || x>1) throw new Error("acos membutuhkan nilai antara -1 dan 1.");
+            return mode==="DEG" ? Math.acos(x)*180/Math.PI : Math.acos(x);
+        case "atan":
+            return mode==="DEG" ? Math.atan(x)*180/Math.PI : Math.atan(x);
+        case "log":
+            if(x<=0) throw new Error("log membutuhkan nilai > 0.");
+            return Math.log10(x);
+        case "ln":
+            if(x<=0) throw new Error("ln membutuhkan nilai > 0.");
+            return Math.log(x);
+        case "sqrt":
+            if(x<0) throw new Error("Akar bilangan negatif tidak menghasilkan bilangan real.");
+            return Math.sqrt(x);
+        case "abs": return Math.abs(x);
+        default: throw new Error("Fungsi tidak dikenal.");
+    }
+}
+
+function evaluateExpression(expression,scientific=false){
+    return new ExpressionParser(expression,{
+        scientific,
+        angleMode:APP.angleMode
+    }).parse();
+}
+
+/* =========================================================
+   BASIC CALCULATOR
+========================================================= */
+
+function basicRender(){
+    $("basicExpression").textContent = APP.basicExpression || "0";
+    $("basicResult").textContent =
+        APP.basicLast===null ? "0" : formatNumber(APP.basicLast);
+}
+
+function basicError(message){
+    const box=$("basicError");
+    box.style.display="block";
+    box.className="output error";
+    box.innerHTML="<h4>ERROR</h4><div class='small'>"+escapeHTML(message)+"</div>";
+}
+
+function basicClearError(){
+    $("basicError").style.display="none";
+}
+
+function calculateBasic(){
+    if(!APP.basicExpression.trim()){
+        basicError("Masukkan expression terlebih dahulu.");
+        return;
+    }
+
+    try{
+        const value=evaluateExpression(APP.basicExpression,false);
+        APP.basicLast=value;
+        basicRender();
+        basicClearError();
+        addHistory(APP.basicExpression,formatNumber(value),"Basic Calculator");
+    }catch(e){
+        basicError(e.message || "Expression tidak valid.");
+    }
+}
+
+function basicPress(key){
+    basicClearError();
+
+    if(key==="AC"){
+        APP.basicExpression="";
+        APP.basicLast=null;
+    }else if(key==="DEL"){
+        APP.basicExpression=APP.basicExpression.slice(0,-1);
+    }else if(key==="=" || key==="ENTER"){
+        calculateBasic();
+        return;
+    }else if(key==="±"){
+        if(APP.basicExpression){
+            APP.basicExpression = "-("+APP.basicExpression+")";
+        }
+    }else if(key==="ANS"){
+        if(APP.basicLast!==null) APP.basicExpression += String(APP.basicLast);
+        else showToast("Belum ada hasil sebelumnya.");
+    }else if(key==="×"){
+        APP.basicExpression+="*";
+    }else if(key==="÷"){
+        APP.basicExpression+="/";
+    }else{
+        APP.basicExpression+=key;
+    }
+
+    basicRender();
+}
+
+$$("[data-key]").forEach(btn=>{
+    btn.addEventListener("click",()=>basicPress(btn.dataset.key));
+});
+
+/* =========================================================
+   SCIENTIFIC CALCULATOR
+========================================================= */
+
+function sciRender(){
+    $("sciExpression").textContent=APP.sciExpression||"0";
+    $("sciResult").textContent=
+        APP.sciLast===null ? "0" : formatNumber(APP.sciLast);
+}
+
+function sciError(message){
+    const box=$("sciError");
+    box.style.display="block";
+    box.className="output error";
+    box.innerHTML="<h4>ERROR</h4><div class='small'>"+escapeHTML(message)+"</div>";
+}
+
+function sciClearError(){
+    $("sciError").style.display="none";
+}
+
+function calculateScientific(){
+    if(!APP.sciExpression.trim()){
+        sciError("Masukkan expression terlebih dahulu.");
+        return;
+    }
+
+    try{
+        const value=evaluateExpression(APP.sciExpression,true);
+        APP.sciLast=value;
+        sciRender();
+        sciClearError();
+        addHistory(APP.sciExpression,formatNumber(value),"Scientific Calculator");
+    }catch(e){
+        sciError(e.message || "Expression tidak valid.");
+    }
+}
+
+function sciPress(key){
+    sciClearError();
+
+    if(key==="AC"){
+        APP.sciExpression="";
+        APP.sciLast=null;
+    }else if(key==="DEL"){
+        APP.sciExpression=APP.sciExpression.slice(0,-1);
+    }else if(key==="="){
+        calculateScientific();
+        return;
+    }else if(key==="sin" || key==="cos" || key==="tan" ||
+             key==="asin" || key==="acos" || key==="atan" ||
+             key==="log" || key==="ln" || key==="sqrt" || key==="abs"){
+        APP.sciExpression += key + "(";
+    }else if(key==="square"){
+        APP.sciExpression += "^2";
+    }else if(key==="power"){
+        APP.sciExpression += "^";
+    }else if(key==="fact"){
+        APP.sciExpression += "!";
+    }else if(key==="pi"){
+        APP.sciExpression += "pi";
+    }else if(key==="e"){
+        APP.sciExpression += "e";
+    }else if(key==="percent"){
+        APP.sciExpression += "%";
+    }else{
+        APP.sciExpression += key;
+    }
+
+    sciRender();
+}
+
+$$("[data-sci]").forEach(btn=>{
+    btn.addEventListener("click",()=>sciPress(btn.dataset.sci));
+});
+
+$$("[data-angle]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        APP.angleMode=btn.dataset.angle;
+        $$("[data-angle]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        showToast("Angle mode: "+APP.angleMode);
+    });
+});
+
+/* =========================================================
+   KEYBOARD SUPPORT
+========================================================= */
+
+document.addEventListener("keydown",event=>{
+    const tag=document.activeElement?.tagName;
+    const editable = tag==="INPUT" || tag==="TEXTAREA" || tag==="SELECT";
+
+    if(editable && !["basic","scientific"].includes(
+        document.querySelector(".page.active")?.id?.replace("page-","")
+    )) return;
+
+    const activePage=document.querySelector(".page.active")?.id;
+
+    if(activePage==="page-basic" && !editable){
+        const k=event.key;
+
+        if(/^[0-9.]$/.test(k)){
+            basicPress(k);
+            event.preventDefault();
+        }else if(["+","-","*","/","(",")","%"].includes(k)){
+            basicPress(k);
+            event.preventDefault();
+        }else if(k==="Enter" || k==="="){
+            basicPress("=");
+            event.preventDefault();
+        }else if(k==="Backspace"){
+            basicPress("DEL");
+            event.preventDefault();
+        }else if(k==="Escape"){
+            basicPress("AC");
+            event.preventDefault();
+        }
+    }
+});
+
+/* =========================================================
+   ALGEBRA
+========================================================= */
+
+function parseLinearSide(side){
+    const normalized=side
+        .replace(/\s+/g,"")
+        .replace(/−/g,"-")
+        .replace(/\*/g,"");
+
+    if(!normalized) return {a:0,b:0};
+
+    let expr=normalized;
+    if(expr[0]!=="+" && expr[0]!=="-") expr="+"+expr;
+
+    const terms=expr.match(/[+-][^+-]+/g);
+
+    if(!terms) throw new Error("Format linear tidak valid.");
+
+    let a=0,b=0;
+
+    for(const term of terms){
+        const sign=term[0]==="-" ? -1 : 1;
+        const body=term.slice(1);
+
+        if(body.includes("x")){
+            const coeff=body.replace(/x/gi,"");
+            const c=coeff==="" ? 1 : Number(coeff);
+            if(!Number.isFinite(c)) throw new Error("Koefisien x tidak valid.");
+            a+=sign*c;
+        }else{
+            const c=Number(body);
+            if(!Number.isFinite(c)) throw new Error("Konstanta tidak valid.");
+            b+=sign*c;
+        }
+    }
+
+    return {a,b};
+}
+
+function solveLinear(){
+    const input=$("linearInput").value.trim();
+    const out=$("algebraOutput");
+
+    if(!input){
+        out.className="output error";
+        out.innerHTML="<h4>ERROR</h4><div class='small'>Masukkan persamaan terlebih dahulu.</div>";
+        return;
+    }
+
+    try{
+        const parts=input.split("=");
+
+        if(parts.length!==2) throw new Error("Gunakan tepat satu tanda =.");
+
+        const left=parseLinearSide(parts[0]);
+        const right=parseLinearSide(parts[1]);
+
+        const a=left.a-right.a;
+        const b=left.b-right.b;
+
+        if(a===0 && b===0){
+            out.className="output success";
+            out.innerHTML="<h4>RESULT</h4><div class='value green'>Semua nilai x memenuhi persamaan.</div>";
+            return;
+        }
+
+        if(a===0){
+            out.className="output error";
+            out.innerHTML="<h4>RESULT</h4><div class='value'>Tidak ada solusi.</div>";
+            return;
+        }
+
+        const x=-b/a;
+
+        out.className="output success";
+        out.innerHTML=`
+            <h4>LINEAR SOLUTION</h4>
+            <div class="value green">x = ${escapeHTML(formatNumber(x))}</div>
+            <div class="steps">
+                <div>${escapeHTML(formatNumber(a))}x + (${escapeHTML(formatNumber(b))}) = 0</div>
+                <div>${escapeHTML(formatNumber(a))}x = ${escapeHTML(formatNumber(-b))}</div>
+                <div>x = ${escapeHTML(formatNumber(-b))} ÷ ${escapeHTML(formatNumber(a))}</div>
+                <div><b>x = ${escapeHTML(formatNumber(x))}</b></div>
+            </div>
+        `;
+
+        addHistory(input,"x = "+formatNumber(x),"Algebra Linear");
+    }catch(e){
+        out.className="output error";
+        out.innerHTML="<h4>ERROR</h4><div class='small'>"+escapeHTML(e.message)+"</div>";
+    }
+}
+
+$("solveLinear").addEventListener("click",solveLinear);
+
+$$("[data-algebra-tab]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        $$("[data-algebra-tab]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const quadratic=btn.dataset.algebraTab==="quadratic";
+        $("linearBox").classList.toggle("hidden",quadratic);
+        $("quadraticBox").classList.toggle("hidden",!quadratic);
+    });
+});
+
+$("solveQuadratic").addEventListener("click",()=>{
+    const out=$("algebraOutput");
+
+    try{
+        const a=safeNumber($("qa").value);
+        const b=safeNumber($("qb").value);
+        const c=safeNumber($("qc").value);
+
+        if(a===0) throw new Error("Nilai a tidak boleh 0 untuk persamaan kuadrat.");
+
+        const D=b*b-4*a*c;
+
+        let resultHTML="";
+
+        if(D>0){
+            const x1=(-b+Math.sqrt(D))/(2*a);
+            const x2=(-b-Math.sqrt(D))/(2*a);
+
+            resultHTML=`
+                <div class="value green">x₁ = ${formatNumber(x1)}</div>
+                <div class="value green">x₂ = ${formatNumber(x2)}</div>
+            `;
+        }else if(D===0){
+            const x=-b/(2*a);
+            resultHTML=`<div class="value green">x = ${formatNumber(x)}</div>`;
+        }else{
+            resultHTML=`
+                <div class="value">Tidak mempunyai akar real.</div>
+                <div class="small muted">Diskriminan negatif, sehingga akar berada pada bilangan kompleks.</div>
+            `;
+        }
+
+        out.className="output success";
+        out.innerHTML=`
+            <h4>QUADRATIC SOLUTION</h4>
+            <div class="steps">
+                <div>a = ${formatNumber(a)}, b = ${formatNumber(b)}, c = ${formatNumber(c)}</div>
+                <div>D = b² − 4ac</div>
+                <div>D = ${formatNumber(D)}</div>
+                <div>x = (−b ± √D) / 2a</div>
+            </div>
+            <div style="margin-top:12px">${resultHTML}</div>
+        `;
+
+        const result=D>=0
+            ? D===0
+                ? "x = "+formatNumber(-b/(2*a))
+                : "x1 = "+formatNumber((-b+Math.sqrt(D))/(2*a))+
+                  ", x2 = "+formatNumber((-b-Math.sqrt(D))/(2*a))
+            : "Tidak ada akar real";
+
+        addHistory(`${a}x² ${b>=0?"+":"−"} ${Math.abs(b)}x ${c>=0?"+":"−"} ${Math.abs(c)} = 0`,result,"Algebra Quadratic");
+
+    }catch(e){
+        out.className="output error";
+        out.innerHTML="<h4>ERROR</h4><div class='small'>"+escapeHTML(e.message)+"</div>";
+    }
+});
+
+/* =========================================================
+   GEOMETRY
+========================================================= */
+
+const geo2dFields={
+    square:[
+        ["s","Sisi"]
+    ],
+    rectangle:[
+        ["l","Panjang"],["w","Lebar"]
+    ],
+    triangle:[
+        ["b","Alas"],["h","Tinggi"],["a","Sisi A"],["c","Sisi C"]
+    ],
+    circle:[
+        ["r","Jari-jari"]
+    ],
+    trapezoid:[
+        ["a","Sisi sejajar A"],["b","Sisi sejajar B"],["h","Tinggi"],["c","Sisi C"],["d","Sisi D"]
+    ],
+    parallelogram:[
+        ["b","Alas"],["h","Tinggi"],["s","Sisi miring"]
+    ]
+};
+
+const geo3dFields={
+    cube:[["s","Sisi"]],
+    cuboid:[["l","Panjang"],["w","Lebar"],["h","Tinggi"]],
+    cylinder:[["r","Jari-jari"],["h","Tinggi"]],
+    sphere:[["r","Jari-jari"]],
+    cone:[["r","Jari-jari"],["h","Tinggi"],["s","Garis pelukis"]]
+};
+
+function renderGeoFields(type="2d"){
+    const shape=type==="2d"?APP.geo2dShape:APP.geo3dShape;
+    const fields=type==="2d"?geo2dFields[shape]:geo3dFields[shape];
+    const target=$(type==="2d"?"shapeFields2d":"shapeFields3d");
+
+    target.innerHTML=`
+        <div class="form-grid">
+            ${fields.map(([id,label])=>`
+                <div>
+                    <label>${label}</label>
+                    <input type="number" step="any" min="0" data-geo-field="${id}" placeholder="${label}">
+                </div>
+            `).join("")}
+        </div>
+        <div class="actions">
+            <button class="btn primary" id="calculateGeo">Calculate</button>
+        </div>
+    `;
+
+    $("calculateGeo").addEventListener("click",()=>calculateGeometry(type));
+}
+
+function geoValues(){
+    const values={};
+
+    $$("[data-geo-field]").forEach(input=>{
+        const value=input.value.trim();
+
+        if(value==="") throw new Error("Semua input wajib diisi.");
+        const n=Number(value);
+
+        if(!Number.isFinite(n) || n<0){
+            throw new Error("Input harus berupa angka ≥ 0.");
+        }
+
+        values[input.dataset.geoField]=n;
+    });
+
+    return values;
+}
+
+function calculateGeometry(type){
+    const out=$("geoOutput");
+
+    try{
+        const v=geoValues();
+        let area=null,perimeter=null,volume=null,surface=null;
+        let title="";
+
+        if(type==="2d"){
+            const s=APP.geo2dShape;
+            title=s;
+
+            if(s==="square"){
+                area=v.s*v.s;
+                perimeter=4*v.s;
+            }else if(s==="rectangle"){
+                area=v.l*v.w;
+                perimeter=2*(v.l+v.w);
+            }else if(s==="triangle"){
+                if(v.a+v.b<=v.c || v.a+v.c<=v.b || v.b+v.c<=v.a){
+                    throw new Error("Sisi segitiga tidak memenuhi ketaksamaan segitiga.");
+                }
+                area=.5*v.b*v.h;
+                perimeter=v.a+v.b+v.c;
+            }else if(s==="circle"){
+                area=Math.PI*v.r*v.r;
+                perimeter=2*Math.PI*v.r;
+            }else if(s==="trapezoid"){
+                area=.5*(v.a+v.b)*v.h;
+                perimeter=v.a+v.b+v.c+v.d;
+            }else if(s==="parallelogram"){
+                area=v.b*v.h;
+                perimeter=2*(v.b+v.s);
+            }
+
+            out.innerHTML=`
+                <div class="result-grid">
+                    <div class="result-box"><small>LUAS</small><b>${formatNumber(area)}</b></div>
+                    <div class="result-box"><small>KELILING</small><b>${formatNumber(perimeter)}</b></div>
+                </div>
+            `;
+        }else{
+            const s=APP.geo3dShape;
+            title=s;
+
+            if(s==="cube"){
+                volume=Math.pow(v.s,3);
+                surface=6*v.s*v.s;
+            }else if(s==="cuboid"){
+                volume=v.l*v.w*v.h;
+                surface=2*(v.l*v.w+v.l*v.h+v.w*v.h);
+            }else if(s==="cylinder"){
+                volume=Math.PI*v.r*v.r*v.h;
+                surface=2*Math.PI*v.r*(v.r+v.h);
+            }else if(s==="sphere"){
+                volume=4/3*Math.PI*Math.pow(v.r,3);
+                surface=4*Math.PI*v.r*v.r;
+            }else if(s==="cone"){
+                const slant=v.s || Math.sqrt(v.r*v.r+v.h*v.h);
+                volume=Math.PI*v.r*v.r*v.h/3;
+                surface=Math.PI*v.r*(v.r+slant);
+            }
+
+            out.innerHTML=`
+                <div class="result-grid">
+                    <div class="result-box"><small>VOLUME</small><b>${formatNumber(volume)}</b></div>
+                    <div class="result-box"><small>LUAS PERMUKAAN</small><b>${formatNumber(surface)}</b></div>
+                </div>
+            `;
+        }
+
+        addHistory("Geometry: "+title,
+            type==="2d"
+                ? "Luas "+formatNumber(area)+", Keliling "+formatNumber(perimeter)
+                : "Volume "+formatNumber(volume)+", Surface "+formatNumber(surface),
+            "Geometry");
+
+    }catch(e){
+        out.innerHTML=`
+            <div class="output error">
+                <h4>ERROR</h4>
+                <div class="small">${escapeHTML(e.message)}</div>
+            </div>
+        `;
+    }
+}
+
+$$("[data-geo-tab]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        $$("[data-geo-tab]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const is3d=btn.dataset.geoTab==="3d";
+        $("geo2d").classList.toggle("hidden",is3d);
+        $("geo3d").classList.toggle("hidden",!is3d);
+
+        renderGeoFields(is3d?"3d":"2d");
+    });
+});
+
+$$("[data-shape]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        APP.geo2dShape=btn.dataset.shape;
+        $$("[data-shape]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        renderGeoFields("2d");
+    });
+});
+
+$$("[data-shape3d]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        APP.geo3dShape=btn.dataset.shape3d;
+        $$("[data-shape3d]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        renderGeoFields("3d");
+    });
+});
+
+/* =========================================================
+   FRACTIONS
+========================================================= */
+
+function gcd(a,b){
+    a=Math.abs(Math.trunc(a));
+    b=Math.abs(Math.trunc(b));
+
+    while(b){
+        const t=b;
+        b=a%b;
+        a=t;
+    }
+
+    return a || 1;
+}
+
+function simplifyFraction(n,d){
+    if(!Number.isInteger(n) || !Number.isInteger(d)){
+        throw new Error("Pecahan harus menggunakan bilangan bulat.");
+    }
+
+    if(d===0) throw new Error("Denominator tidak boleh 0.");
+
+    if(d<0){n=-n;d=-d;}
+
+    const g=gcd(n,d);
+
+    return {
+        n:n/g,
+        d:d/g
+    };
+}
+
+function fractionString(f){
+    return f.d===1 ? String(f.n) : `${f.n}/${f.d}`;
+}
+
+function calculateFraction(){
+    try{
+        const a=simplifyFraction(
+            Number($("f1n").value),
+            Number($("f1d").value)
+        );
+
+        const b=simplifyFraction(
+            Number($("f2n").value),
+            Number($("f2d").value)
+        );
+
+        const op=document.querySelector(".frac-op.active")?.dataset.op || "+";
+
+        let n,d;
+
+        if(op==="+"){
+            n=a.n*b.d+b.n*a.d;
+            d=a.d*b.d;
+        }else if(op==="-"){
+            n=a.n*b.d-b.n*a.d;
+            d=a.d*b.d;
+        }else if(op==="*"){
+            n=a.n*b.n;
+            d=a.d*b.d;
+        }else{
+            if(b.n===0) throw new Error("Tidak dapat membagi dengan pecahan bernilai 0.");
+            n=a.n*b.d;
+            d=a.d*b.n;
+        }
+
+        const result=simplifyFraction(n,d);
+
+        $("fracOperator").textContent=op==="*"?"×":op==="-"?"−":op==="+"?"+":"÷";
+
+        $("fractionOutput").className="output success";
+        $("fractionOutput").innerHTML=`
+            <h4>RESULT</h4>
+            <div class="value green">${fractionString(result)}</div>
+            <div class="steps">
+                <div>${fractionString(a)} ${op} ${fractionString(b)}</div>
+                <div>Hasil disederhanakan dengan FPB.</div>
+                <div><b>${fractionString(result)}</b></div>
+            </div>
+        `;
+
+        addHistory(
+            `${fractionString(a)} ${op} ${fractionString(b)}`,
+            fractionString(result),
+            "Fractions"
+        );
+
+    }catch(e){
+        $("fractionOutput").className="output error";
+        $("fractionOutput").innerHTML=
+            `<h4>ERROR</h4><div class="small">${escapeHTML(e.message)}</div>`;
+    }
+}
+
+$$(".frac-op").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        $$(".frac-op").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        $("fracOperator").textContent=btn.dataset.op==="*"?"×":btn.dataset.op==="-"?"−":btn.dataset.op==="+"?"+":"÷";
+    });
+});
+
+$("calculateFraction").addEventListener("click",calculateFraction);
+
+$("simplifyFrac").addEventListener("click",()=>{
+    try{
+        const f=simplifyFraction(
+            Number($("f1n").value),
+            Number($("f1d").value)
+        );
+
+        $("f1n").value=f.n;
+        $("f1d").value=f.d;
+
+        showToast("Pecahan berhasil disederhanakan.","success");
+    }catch(e){
+        $("fractionOutput").className="output error";
+        $("fractionOutput").innerHTML=
+            `<h4>ERROR</h4><div class="small">${escapeHTML(e.message)}</div>`;
+    }
+});
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+function getDataset(){
+    const raw=$("statsInput").value.trim();
+
+    if(!raw) throw new Error("Masukkan data terlebih dahulu.");
+
+    const parts=raw.split(/[\s,;]+/).filter(Boolean);
+
+    const nums=parts.map(x=>Number(x));
+
+    if(nums.some(n=>!Number.isFinite(n))){
+        throw new Error("Dataset mengandung nilai yang bukan angka.");
+    }
+
+    if(nums.length>10000){
+        throw new Error("Dataset terlalu besar. Maksimal 10.000 angka.");
+    }
+
+    return nums;
+}
+
+function calculateStats(){
+    try{
+        const data=getDataset().sort((a,b)=>a-b);
+        const n=data.length;
+        const sum=data.reduce((a,b)=>a+b,0);
+        const mean=sum/n;
+
+        const median=n%2
+            ? data[(n-1)/2]
+            : (data[n/2-1]+data[n/2])/2;
+
+        const counts=new Map();
+        data.forEach(x=>counts.set(x,(counts.get(x)||0)+1));
+
+        const maxFreq=Math.max(...counts.values());
+        const modes=maxFreq<=1
+            ? []
+            : [...counts.entries()]
+                .filter(([_,freq])=>freq===maxFreq)
+                .map(([value])=>value);
+
+        const min=data[0];
+        const max=data[n-1];
+        const range=max-min;
+
+        const variance=data.reduce(
+            (acc,x)=>acc+Math.pow(x-mean,2),0
+        )/n;
+
+        const sd=Math.sqrt(variance);
+
+        const items=[
+            ["Count",n],
+            ["Sum",sum],
+            ["Mean",mean],
+            ["Median",median],
+            ["Mode",modes.length?modes.join(", "):"Tidak ada"],
+            ["Minimum",min],
+            ["Maximum",max],
+            ["Range",range],
+            ["Variance",variance],
+            ["Std. Deviation",sd]
+        ];
+
+        $("statsResults").innerHTML=items.map(([label,value])=>`
+            <div class="stat-result">
+                <small>${escapeHTML(label)}</small>
+                <b>${typeof value==="number"?escapeHTML(formatNumber(value)):escapeHTML(value)}</b>
+            </div>
+        `).join("");
+
+        addHistory(
+            "Statistics: "+$("statsInput").value,
+            "Mean = "+formatNumber(mean),
+            "Statistics"
+        );
+
+    }catch(e){
+        $("statsResults").innerHTML=`
+            <div class="output error" style="grid-column:1/-1">
+                <h4>ERROR</h4>
+                <div class="small">${escapeHTML(e.message)}</div>
+            </div>
+        `;
+    }
+}
+
+$("calculateStats").addEventListener("click",calculateStats);
+
+$("clearStats").addEventListener("click",()=>{
+    $("statsInput").value="";
+    $("statsResults").innerHTML="";
+});
+
+/* =========================================================
+   CONVERTER
+========================================================= */
+
+const units={
+    length:{
+        mm:1,
+        cm:.01,
+        m:1,
+        km:1000,
+        inch:.0254,
+        feet:.3048,
+        yard:.9144,
+        mile:1609.344
+    },
+    weight:{
+        mg:.000001,
+        g:.001,
+        kg:1,
+        ton:1000,
+        lb:.45359237
+    },
+    area:{
+        "cm²":.0001,
+        "m²":1,
+        "km²":1000000
+    },
+    volume:{
+        mL:.000001,
+        L:.001,
+        "m³":1
+    },
+    time:{
+        second:1,
+        minute:60,
+        hour:3600,
+        day:86400
+    },
+    temperature:{
+        Celsius:"C",
+        Fahrenheit:"F",
+        Kelvin:"K"
+    }
+};
+
+function populateUnits(){
+    const category=APP.converterCategory;
+    const list=Object.keys(units[category]);
+
+    $("fromUnit").innerHTML=list.map(x=>`<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("");
+    $("toUnit").innerHTML=list.map(x=>`<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("");
+
+    if(list.length>1) $("toUnit").selectedIndex=1;
+
+    convertUnits();
+}
+
+function convertTemperature(value,from,to){
+    let c;
+
+    if(from==="Celsius") c=value;
+    else if(from==="Fahrenheit") c=(value-32)*5/9;
+    else c=value-273.15;
+
+    if(to==="Celsius") return c;
+    if(to==="Fahrenheit") return c*9/5+32;
+    return c+273.15;
+}
+
+function convertUnits(){
+    try{
+        const value=safeNumber($("convertValue").value);
+        const from=$("fromUnit").value;
+        const to=$("toUnit").value;
+        const category=APP.converterCategory;
+
+        let result;
+
+        if(category==="temperature"){
+            result=convertTemperature(value,from,to);
+        }else{
+            const base=value*units[category][from];
+            result=base/units[category][to];
+        }
+
+        $("convertResult").textContent=
+            `${formatNumber(result)} ${to}`;
+
+    }catch(e){
+        $("convertResult").textContent=e.message;
+    }
+}
+
+$$("[data-convert-cat]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+        $$("[data-convert-cat]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        APP.converterCategory=btn.dataset.convertCat;
+        populateUnits();
+    });
+});
+
+$("convertValue").addEventListener("input",convertUnits);
+$("fromUnit").addEventListener("change",convertUnits);
+$("toUnit").addEventListener("change",convertUnits);
+
+$("swapUnits").addEventListener("click",()=>{
+    const from=$("fromUnit").value;
+    $("fromUnit").value=$("toUnit").value;
+    $("toUnit").value=from;
+    convertUnits();
+});
+
+/* =========================================================
+   FORMULA LIBRARY
+========================================================= */
+
+const formulas=[
+    {
+        cat:"Aritmetika",
+        name:"Persentase",
+        formula:"Persen = (bagian ÷ total) × 100%",
+        desc:"Mengubah perbandingan bagian terhadap total menjadi persentase.",
+        vars:"bagian = nilai yang dihitung, total = keseluruhan",
+        example:"20 dari 80 → 25%"
+    },
+    {
+        cat:"Aritmetika",
+        name:"Rasio",
+        formula:"a : b = a/b",
+        desc:"Perbandingan dua nilai.",
+        vars:"a dan b = dua besaran yang dibandingkan",
+        example:"2 : 4 = 1 : 2"
+    },
+    {
+        cat:"Aljabar",
+        name:"Persamaan Linear",
+        formula:"ax + b = 0 → x = −b/a",
+        desc:"Solusi persamaan linear satu variabel.",
+        vars:"a = koefisien x, b = konstanta",
+        example:"2x + 6 = 0 → x = −3"
+    },
+    {
+        cat:"Aljabar",
+        name:"Persamaan Kuadrat",
+        formula:"x = (−b ± √(b²−4ac)) / 2a",
+        desc:"Rumus kuadrat untuk ax² + bx + c = 0.",
+        vars:"a, b, c = koefisien persamaan",
+        example:"x² − 5x + 6 → x = 2, 3"
+    },
+    {
+        cat:"Geometri",
+        name:"Luas Lingkaran",
+        formula:"L = πr²",
+        desc:"Menghitung luas lingkaran.",
+        vars:"L = luas, r = jari-jari",
+        example:"r = 7 → L ≈ 153.94"
+    },
+    {
+        cat:"Geometri",
+        name:"Keliling Lingkaran",
+        formula:"K = 2πr",
+        desc:"Menghitung keliling lingkaran.",
+        vars:"K = keliling, r = jari-jari",
+        example:"r = 7 → K ≈ 43.98"
+    },
+    {
+        cat:"Geometri",
+        name:"Luas Segitiga",
+        formula:"L = ½ × alas × tinggi",
+        desc:"Menghitung luas segitiga.",
+        vars:"alas dan tinggi = ukuran segitiga",
+        example:"alas 10, tinggi 5 → 25"
+    },
+    {
+        cat:"Geometri",
+        name:"Volume Bola",
+        formula:"V = 4/3 πr³",
+        desc:"Menghitung volume bola.",
+        vars:"V = volume, r = jari-jari",
+        example:"r = 3 → V ≈ 113.10"
+    },
+    {
+        cat:"Statistik",
+        name:"Mean",
+        formula:"x̄ = Σx / n",
+        desc:"Nilai rata-rata sebuah dataset.",
+        vars:"Σx = jumlah data, n = banyak data",
+        example:"10,20,30 → mean = 20"
+    },
+    {
+        cat:"Statistik",
+        name:"Range",
+        formula:"Range = max − min",
+        desc:"Selisih nilai terbesar dan terkecil.",
+        vars:"max = maksimum, min = minimum",
+        example:"10,20,40 → range = 30"
+    },
+    {
+        cat:"Statistik",
+        name:"Variance Populasi",
+        formula:"σ² = Σ(x−μ)² / N",
+        desc:"Mengukur sebaran data terhadap mean.",
+        vars:"μ = mean, N = jumlah populasi",
+        example:"Digunakan untuk mengukur variasi."
+    },
+    {
+        cat:"Trigonometri",
+        name:"Sinus",
+        formula:"sin θ = opposite / hypotenuse",
+        desc:"Perbandingan sisi depan terhadap sisi miring.",
+        vars:"θ = sudut",
+        example:"sin 30° = 0.5"
+    },
+    {
+        cat:"Trigonometri",
+        name:"Cosinus",
+        formula:"cos θ = adjacent / hypotenuse",
+        desc:"Perbandingan sisi samping terhadap sisi miring.",
+        vars:"θ = sudut",
+        example:"cos 60° = 0.5"
+    },
+    {
+        cat:"Trigonometri",
+        name:"Tangen",
+        formula:"tan θ = opposite / adjacent",
+        desc:"Perbandingan sisi depan terhadap sisi samping.",
+        vars:"θ = sudut",
+        example:"tan 45° = 1"
+    }
+];
+
+function renderFormulas(){
+    $("formulaGrid").innerHTML=formulas.map(f=>`
+        <article class="formula-card">
+            <div class="formula-cat">${escapeHTML(f.cat)}</div>
+            <h3>${escapeHTML(f.name)}</h3>
+            <div class="formula">${escapeHTML(f.formula)}</div>
+            <p>${escapeHTML(f.desc)}</p>
+            <p style="margin-top:6px"><b>Variabel:</b> ${escapeHTML(f.vars)}</p>
+            <p style="margin-top:5px"><b>Contoh:</b> ${escapeHTML(f.example)}</p>
+        </article>
+    `).join("");
+}
+
+/* =========================================================
+   HISTORY
+========================================================= */
+
+function renderHistory(){
+    const history=Storage.getHistory();
+
+    if(!history.length){
+        $("historyList").innerHTML=
+            `<div class="empty">Belum ada riwayat perhitungan.</div>`;
+        return;
+    }
+
+    $("historyList").innerHTML=`
+        <div class="history-list">
+            ${history.map((item,index)=>`
+                <div class="history-item">
+                    <div>
+                        <div class="history-expression">${escapeHTML(item.expression)}</div>
+                        <div class="history-result">${escapeHTML(item.result)}</div>
+                        <div class="history-time">${escapeHTML(item.tool)} · ${escapeHTML(formatTime(item.time))}</div>
+                    </div>
+                    <div class="history-actions">
+                        <button class="btn blue history-use" data-index="${index}">Use</button>
+                        <button class="btn danger history-delete" data-index="${index}">×</button>
+                    </div>
+                </div>
+            `).join("")}
+        </div>
+    `;
+
+    $$(".history-delete").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+            const list=Storage.getHistory();
+            list.splice(Number(btn.dataset.index),1);
+            try{
+                localStorage.setItem("Devara-history",JSON.stringify(list));
+            }catch(e){}
+            renderHistory();
+            updateDashboard();
+        });
+    });
+
+    $$(".history-use").forEach(btn=>{
+        btn.addEventListener("click",()=>{
+            const item=Storage.getHistory()[Number(btn.dataset.index)];
+
+            if(!item) return;
+
+            if(item.tool.includes("Scientific")){
+                openPage("scientific");
+                APP.sciExpression=item.expression;
+                sciRender();
+            }else if(item.tool.includes("Basic")){
+                openPage("basic");
+                APP.basicExpression=item.expression;
+                basicRender();
+            }else{
+                showToast("Expression ini berasal dari "+item.tool+".");
+            }
+        });
+    });
+}
+
+$("clearHistory").addEventListener("click",()=>{
+    Storage.clearHistory();
+    showToast("Semua history telah dihapus.","success");
+});
+
+function updateDashboard(){
+    const history=Storage.getHistory();
+
+    $("dashCount").textContent=history.length;
+
+    if(history.length){
+        $("dashLast").textContent=history[0].tool.replace(" Calculator","");
+        $("dashboardHistory").innerHTML=`
+            <div class="history-list">
+                ${history.slice(0,3).map(item=>`
+                    <div class="history-item">
+                        <div>
+                            <div class="history-expression">${escapeHTML(item.expression)}</div>
+                            <div class="history-result">${escapeHTML(item.result)}</div>
+                            <div class="history-time">${escapeHTML(formatTime(item.time))}</div>
+                        </div>
+                        <div class="history-actions">
+                            <span class="small muted">${escapeHTML(item.tool)}</span>
+                        </div>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    }else{
+        $("dashLast").textContent="—";
+        $("dashboardHistory").innerHTML=
+            `<div class="empty">Belum ada perhitungan.</div>`;
+    }
+}
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+function initialize(){
+    loadSettings();
+
+    basicRender();
+    sciRender();
+
+    renderGeoFields("2d");
+    populateUnits();
+    renderFormulas();
+    renderHistory();
+    updateDashboard();
+
+    calculateStats();
+
+    /* default fraction preview */
+    $("fractionOutput").innerHTML=`
+        <h4>READY</h4>
+        <div class="value">2/3 + 1/6</div>
+        <div class="small muted">Tekan Calculate untuk mendapatkan 5/6.</div>
+    `;
+
+    console.log("Devara X match  initialized successfully.");
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
